@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Головоломки з Сірників</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<div class="bg-grid"></div>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-text">Сірникові<br><em>Головоломки</em></span>
+    </div>
+    <div class="prolog-badge" id="prologBadge">
+      <span class="dot"></span> Prolog
+    </div>
+  </div>
+</header>
+
+<main class="main">
+
+  <section class="panel controls-panel">
+    <h2 class="panel-title">Параметри завдання</h2>
+
+    <div class="controls-grid">
+      <div class="control-group">
+        <label class="ctrl-label">Операція</label>
+        <div class="btn-group" id="opTypeGroup">
+          <button class="btn-opt active" data-val="move">⇄ Зсув</button>
+          <button class="btn-opt" data-val="add">＋ Додати</button>
+          <button class="btn-opt" data-val="remove">－ Прибрати</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label class="ctrl-label">Кількість сірників (n)</label>
+        <div class="btn-group" id="nGroup">
+          <button class="btn-opt active" data-val="1">1</button>
+          <button class="btn-opt" data-val="2">2</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label class="ctrl-label">Режим</label>
+        <div class="btn-group" id="modeGroup">
+          <button class="btn-opt active" data-val="play">Гра</button>
+          <button class="btn-opt" data-val="solver">Розв'язувач</button>
+          <button class="btn-opt" data-val="generator">Генератор</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-generate" id="btnGenerate">
+      <span>Нова головоломка</span>
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <polyline points="23 4 23 10 17 10"></polyline>
+        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+      </svg>
+    </button>
+  </section>
+
+  <section class="panel puzzle-panel" id="puzzlePanel">
+    <div class="puzzle-header">
+      <div class="puzzle-meta" id="puzzleMeta"></div>
+      <div class="timer-badge" id="timerBadge">⏱ 0:00</div>
+    </div>
+
+    <div class="puzzle-area">
+      <div class="expr-display" id="exprDisplay">
+        <div class="expr-placeholder">Натисніть «Нова головоломка»</div>
+      </div>
+
+      <div class="sticks-bar" id="sticksBar" style="display:none">
+        <div class="sticks-info">
+          <span>Сірників у задачі:</span>
+          <strong id="sticksCount">—</strong>
+        </div>
+        <div class="sticks-hint" id="sticksHint"></div>
+      </div>
+    </div>
+
+    <div class="answer-section" id="answerSection" style="display:none">
+      <h3 class="section-label">Ваша відповідь</h3>
+      <div class="answer-inputs">
+        <input type="number" class="num-input" id="ansA" min="0" max="99" placeholder="A">
+        <select class="op-select" id="ansOp">
+          <option value="+">+</option>
+          <option value="-">−</option>
+          <option value="*">×</option>
+        </select>
+        <input type="number" class="num-input" id="ansB" min="0" max="99" placeholder="B">
+        <span class="eq-sign">=</span>
+        <input type="number" class="num-input" id="ansC" min="0" max="99" placeholder="C">
+      </div>
+      <div class="answer-actions">
+        <button class="btn-check" id="btnCheck">Перевірити</button>
+        <button class="btn-hint" id="btnHint">Підказка</button>
+        <button class="btn-give-up" id="btnGiveUp">Здатися</button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div class="solver-section" id="solverSection" style="display:none">
+      <h3 class="section-label">Введіть некоректну рівність</h3>
+      <div class="answer-inputs">
+        <input type="number" class="num-input" id="solA" min="0" max="99" placeholder="A">
+        <select class="op-select" id="solOp">
+          <option value="+">+</option>
+          <option value="-">−</option>
+          <option value="*">×</option>
+        </select>
+        <input type="number" class="num-input" id="solB" min="0" max="99" placeholder="B">
+        <span class="eq-sign">=</span>
+        <input type="number" class="num-input" id="solC" min="0" max="99" placeholder="C">
+      </div>
+      <button class="btn-check" id="btnSolve">Знайти розв'язки</button>
+      <div class="solutions-list" id="solutionsList"></div>
+    </div>
+
+  </section>
+
+  <section class="panel score-panel" id="scorePanel">
+    <h2 class="panel-title">Результати</h2>
+    <div class="score-grid" id="scoreGrid">
+      <div class="score-card">
+        <div class="score-num" id="scoreTotal">0</div>
+        <div class="score-lbl">Всього</div>
+      </div>
+      <div class="score-card">
+        <div class="score-num" id="scoreCorrect">0</div>
+        <div class="score-lbl">Правильно</div>
+      </div>
+      <div class="score-card">
+        <div class="score-num" id="scoreStreak">0</div>
+        <div class="score-lbl">Серія</div>
+      </div>
+      <div class="score-card">
+        <div class="score-num" id="scoreBestTime">—</div>
+        <div class="score-lbl">Рекорд (секунд)</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel info-panel">
+    <h2 class="panel-title">Довідка: сегменти цифр</h2>
+    <div class="digits-reference" id="digitsReference"></div>
+    <div class="legend">
+      <div class="legend-item"><span class="seg-demo seg-on"></span> Активний сегмент</div>
+      <div class="legend-item"><span class="seg-demo seg-off"></span> Відсутній сегмент</div>
+    </div>
+  </section>
+
+</main>
+
+
+<script src="/static/js/segments.js"></script>
+<script src="/static/js/game.js"></script>
+</body>
+</html>
